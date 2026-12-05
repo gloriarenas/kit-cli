@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit de Supervivència CLI · MP0222</title>
+<style>
+:root{
+  --head:#2d2a7a; --head2:#3b37a0; --accent:#f5b51b; --bg:#f3f4f8; --card:#fff; --line:#e3e5ee;
+  --ink:#1d2033; --muted:#5d6278; --win:#2b4fd8; --winbg:#eef2ff; --lin:#0b7a4b; --linbg:#eafaf2;
+  --warn:#c0132c; --warnbg:#fff3f4; --code:#0f1424;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:linear-gradient(135deg,var(--head),var(--head2));color:#fff;border-bottom:4px solid var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 0}
+.badge{display:inline-block;background:var(--accent);color:#2a2100;font-weight:700;font-size:12px;padding:3px 10px;border-radius:99px}
+h1{margin:8px 0 2px;font-size:30px}
+.sub{color:#cfd0ff;font-size:14px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:6px;background:rgba(255,255,255,.08);padding:6px;border-radius:10px}
+nav button{border:0;background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:13px;padding:7px 11px;border-radius:7px;cursor:pointer}
+nav button.on{background:var(--accent);color:#2a2100}
+main{padding:24px 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:22px;overflow:hidden}
+.sh{display:flex;gap:12px;align-items:center;background:#f6f7fb;border-bottom:1px solid var(--line);padding:16px 20px}
+.sh .ico{font-size:24px}
+.sh h2{margin:0;font-size:19px}
+.sh p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.sh .ses{margin-left:auto;font-size:12px;font-weight:700;color:var(--head2);background:#ecebff;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.tw{overflow-x:auto;padding:6px 16px 14px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:700;padding:10px 8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;width:24%}
+td:nth-child(2),td:nth-child(3){width:26%}
+td:last-child{color:var(--muted);font-size:13px}
+tr.warn{background:var(--warnbg)} tr.warn td:last-child{color:var(--warn);font-weight:700}
+code{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:13px}
+.w,.l{display:inline-block;padding:3px 7px;border-radius:6px;margin:1px 0;cursor:pointer;border:1px solid transparent}
+.w{background:var(--winbg);color:var(--win);border-color:#d5ddff}
+.l{background:var(--linbg);color:var(--lin);border-color:#c9efdb}
+.w:hover,.l:hover{filter:brightness(.95)}
+.g{display:inline-block;font-size:12.5px;color:var(--ink);background:#f1f2f6;border-radius:6px;padding:3px 7px}
+.amp{display:inline-block;font-size:11px;font-weight:700;color:#7a4a00;background:#fff2d6;border-radius:5px;padding:1px 6px;margin-left:4px}
+.legend{font-size:13px;color:var(--muted);margin:0 0 16px}
+/* calculadora */
+.perm{padding:16px 20px 20px}
+.bits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.bit{border-radius:12px;padding:12px;text-align:center;border:1px solid}
+.bit b{display:block;font-size:22px}
+.bit span{font-size:12px;color:var(--muted)}
+.b4{background:#fff9e8;border-color:#f3dc9b;color:#a15c00}.b2{background:#eef5ff;border-color:#bfd5f6;color:#1d4fc4}.b1{background:#ebfbf3;border-color:#b7ead0;color:#0b7a4b}
+.calc{background:var(--code);color:#fff;border-radius:14px;padding:16px}
+.calc h3{margin:0 0 10px;color:var(--accent);font-size:15px}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.who div{background:#1c2337;border-radius:10px;padding:10px 12px;font-size:13px}
+.who strong{display:block;margin-bottom:6px}
+.who label{display:block;margin:3px 0;cursor:pointer}
+.out{margin-top:12px;background:#070a14;border:1px solid #2a3350;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.out small{color:#9aa3c0;display:block}
+.out code{color:#4ade80;font-size:17px;font-weight:700}
+.btn{background:#5146e5;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+/* scripts */
+.dark{background:#211f5c;color:#fff;border:0;border-left:6px solid var(--accent)}
+.dark .sh{background:transparent;border-bottom:1px solid rgba(255,255,255,.12)}
+.dark .sh p{color:#cfd0ff}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 20px 20px}
+.sc div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px}
+.sc h4{margin:0 0 6px;color:var(--accent)}
+.sc p{margin:0 0 8px;font-size:13px;color:#dcdcff}
+pre{margin:0;background:var(--code);color:#7ee2a8;border-radius:8px;padding:10px;font-size:13px;overflow-x:auto}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 16px 30px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.hide{display:none}
+@media (max-width:700px){h1{font-size:24px}.bits,.who,.sc{grid-template-columns:1fr}.sh .ses{display:none}}
+@media print{
+  body{background:#fff;color:#000}
+  header{background:#fff;color:#000;border-bottom:3px solid #000}
+  .sub{color:#000} nav,.calc,.toast{display:none!important}
+  section{break-inside:avoid;border:1.5px solid #000}
+  .sh{background:#fff;border-bottom:1.5px solid #000}
+  .w,.l{background:#fff;color:#000;border:1px solid #000}
+  .dark{background:#fff;color:#000;border-left:6px solid #000}.dark .sh p,.sc p{color:#000}.sc div{border-color:#000}
+  pre{background:#fff;color:#000;border:1px solid #000}
+  .hide{display:block!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <span class="badge">CFGM SMX · MP0222 SOM · UT4</span>
+      <h1>🚀 Kit de Supervivència CLI</h1>
+      <p class="sub">Guia ràpida i visual d'ordres: Windows (CMD / PowerShell) vs. Linux (Bash)</p>
+    </div>
+    <nav id="tabs">
+      <button class="on" data-f="all">Tots</button>
+      <button data-f="nav">Navegació</button>
+      <button data-f="fit">Fitxers</button>
+      <button data-f="usr">Usuaris</button>
+      <button data-f="per">Permisos</button>
+      <button data-f="dis">Disc i rendiment</button>
+      <button data-f="pro">Processos i serveis</button>
+      <button data-f="tra">Traces i configuració</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<p class="legend">Fes clic sobre qualsevol ordre per copiar-la. <span class="amp">AMPLIACIÓ</span> = només per als reptes d'ampliació. A Linux, les ordres d'administració necessiten <code class="g">sudo</code> davant.</p>
+
+<section data-s="nav">
+  <div class="sh"><span class="ico">🧭</span><div><h2>1. Orientació i navegació</h2><p>Com esbrinar on ets i moure't pel sistema de fitxers.</p></div><span class="ses">UT1–UT4</span></div>
+  <div class="tw"><table>
+    <tr><th>Què vols fer?</th><th>🪟 Windows</th><th>🐧 Linux</th><th>💡 Ajuda ràpida</th></tr>
+    <tr><td>On soc ara?</td><td><code class="w">cd</code></td><td><code class="l">pwd</code></td><td>Mostra la ruta actual completa.</td></tr>
+    <tr><td>Quins fitxers hi ha aquí?</td><td><code class="w">dir</code></td><td><code class="l">ls -l</code></td><td>Amb <span class="g">-l</span> a Linux també veus permisos i propietari.</td></tr>
+    <tr><td>Canviar de carpeta</td><td><code class="w">cd &lt;nom&gt;</code></td><td><code class="l">cd &lt;nom&gt;</code></td><td>Per anar enrere: <span class="g">cd ..</span></td></tr>
+    <tr><td>Veure el mapa de carpetes</td><td><code class="w">tree</code></td><td><code class="l">tree</code></td><td>Esquema en arbre visual.</td></tr>
+  </table></div>
+</section>
+
+<section data-s="fit">
+  <div class="sh"><span class="ico">📁</span><div><h2>2. Gestió de fitxers i carpetes</h2><p>Operacions bàsiques de creació, còpia i eliminació.</p></div><span class="ses">UT1–UT4</span></div>
+  <div class="tw"><table>
+    <tr><th>Què vols fer?</th><th>🪟 Windows</th><th>🐧 Linux</th><th>💡 Ajuda ràpida</th></tr>
+    <tr><td>Crear un fitxer nou</td><td><code class="w">notepad doc.txt</code></td><td><code class="l">touch doc.txt</code></td><td>Linux crea el fitxer buit a l'instant.</td></tr>
+    <tr><td>Crear una carpeta</td><td><code class="w">mkdir nom</code></td><td><code class="l">mkdir nom</code></td><td>Igual en els dos sistemes.</td></tr>
+    <tr><td>Copiar</td><td><code class="w">copy &lt;o&gt; &lt;d&gt;</code></td><td><code class="l">cp &lt;o&gt; &lt;d&gt;</code></td><td>Per a carpetes a Linux: <span class="g">cp -r</span></td></tr>
+    <tr class="warn"><td>⚠️ Esborrar un fitxer</td><td><code class="w">del &lt;fitxer&gt;</code></td><td><code class="l">rm &lt;fitxer&gt;</code></td><td>No va a la paperera! S'esborra directament.</td></tr>
+    <tr><td>Llegir el contingut</td><td><code class="w">type fitxer</code></td><td><code class="l">cat fitxer</code></td><td>Mostra el text per pantalla sense obrir-lo.</td></tr>
+    <tr><td>Buscar text dins d'un resultat</td><td><code class="w">... | findstr text</code></td><td><code class="l">... | grep text</code></td><td>Filtra només les línies que contenen el text.</td></tr>
+  </table></div>
+</section>
+
+<section data-s="usr">
+  <div class="sh"><span class="ico">👥</span><div><h2>3. Usuaris, grups i contrasenyes</h2><p>Crear, modificar i protegir els comptes del sistema.</p></div><span class="ses">S1–S2 · Pt6</span></div>
+  <div class="tw"><table>
+    <tr><th>Què vols fer?</th><th>🪟 Windows</th><th>🐧 Linux</th><th>💡 Ajuda ràpida</th></tr>
+    <tr><td>Veure els usuaris</td><td><code class="w">net user</code></td><td><code class="l">cat /etc/passwd</code></td><td>A Linux, cada línia és un usuari.</td></tr>
+    <tr><td>Crear un usuari</td><td><code class="w">net user anna * /add</code></td><td><code class="l">sudo useradd -m anna</code></td><td><span class="g">*</span> demana la contrasenya. <span class="g">-m</span> crea la carpeta personal.</td></tr>
+    <tr><td>Canviar la contrasenya</td><td><code class="w">net user anna *</code></td><td><code class="l">sudo passwd anna</code></td><td>Mai escriguis la contrasenya a l'ordre.</td></tr>
+    <tr><td>Desactivar un compte</td><td><code class="w">net user anna /active:no</code></td><td><code class="l">sudo usermod -L anna</code></td><td>El compte existeix però no pot entrar.</td></tr>
+    <tr class="warn"><td>⚠️ Esborrar un usuari</td><td><code class="w">net user anna /delete</code></td><td><code class="l">sudo userdel -r anna</code></td><td><span class="g">-r</span> esborra també la seva carpeta.</td></tr>
+    <tr><td>Crear un grup</td><td><code class="w">net localgroup comptes /add</code></td><td><code class="l">sudo groupadd comptes</code></td><td>Els permisos es donen millor a grups que a persones.</td></tr>
+    <tr><td>Afegir un usuari a un grup</td><td><code class="w">net localgroup comptes anna /add</code></td><td><code class="l">sudo usermod -aG comptes anna</code></td><td>A Linux, sense <span class="g">-a</span> treus l'usuari dels altres grups!</td></tr>
+    <tr><td>Qui és administrador?</td><td><code class="w">net localgroup Administradores</code></td><td><code class="l">getent group sudo</code></td><td>Principi de mínim privilegi: com menys, millor.</td></tr>
+    <tr><td>Política de contrasenyes</td><td><code class="w">net accounts</code></td><td><code class="l">sudo chage -l anna</code></td><td>Longitud mínima, caducitat, bloqueig…</td></tr>
+  </table></div>
+</section>
+
+<section data-s="per">
+  <div class="sh"><span class="ico">🔐</span><div><h2>4. Permisos i recursos compartits</h2><p>Qui pot llegir, modificar o executar cada fitxer i carpeta.</p></div><span class="ses">S3–S5 · Pt7</span></div>
+  <div class="tw"><table>
+    <tr><th>Què vols fer?</th><th>🪟 Windows (NTFS)</th><th>🐧 Linux (POSIX)</th><th>💡 Ajuda ràpida</th></tr>
+    <tr><td>Veure els permisos</td><td><code class="w">icacls carpeta</code></td><td><code class="l">ls -l</code></td><td>Linux: <span class="g">rwx</span> per a propietari, grup i altres.</td></tr>
+    <tr><td>Donar permís a un grup</td><td><code class="w">icacls carpeta /grant comptes:(OI)(CI)M</code></td><td><code class="l">chmod g+rw carpeta</code></td><td>Windows: <span class="g">M</span> = modificar, <span class="g">R</span> = lectura, <span class="g">F</span> = control total.</td></tr>
+    <tr><td>Treure permisos</td><td><code class="w">icacls carpeta /remove anna</code></td><td><code class="l">chmod o-rwx carpeta</code></td><td>A Linux: <span class="g">u</span> propietari, <span class="g">g</span> grup, <span class="g">o</span> altres.</td></tr>
+    <tr><td>Canviar el propietari</td><td><code class="w">icacls carpeta /setowner anna</code></td><td><code class="l">sudo chown anna:comptes carpeta</code></td><td>A Linux canvies propietari i grup de cop.</td></tr>
+    <tr><td>Tallar l'herència</td><td><code class="w">icacls carpeta /inheritance:d</code></td><td><span class="g">No hi ha herència</span></td><td>A NTFS, els permisos baixen de la carpeta mare.</td></tr>
+    <tr><td>Que només el propietari pugui esborrar</td><td><span class="g">Denegar «Eliminar» a la pestanya Seguretat</span></td><td><code class="l">chmod +t compartida</code></td><td>És el <em>sticky bit</em> (com a /tmp).</td></tr>
+    <tr><td>Compartir una carpeta a la xarxa</td><td><code class="w">net share Backups=C:\Backups /grant:Todos,READ</code></td><td><span class="g">Samba (smb.conf)</span> <span class="amp">AMPLIACIÓ</span></td><td>Accés final = el més restrictiu entre compartir i NTFS.</td></tr>
+    <tr><td>Veure les carpetes compartides</td><td><code class="w">net share</code></td><td><code class="l">testparm -s</code> <span class="amp">AMPLIACIÓ</span></td><td>Comprova el nom i la ruta del recurs.</td></tr>
+  </table></div>
+  <div class="perm">
+    <div class="bits">
+      <div class="bit b4"><b>4</b>Lectura (r)<br><span>Permet llegir o veure el contingut</span></div>
+      <div class="bit b2"><b>2</b>Escriptura (w)<br><span>Permet modificar o esborrar</span></div>
+      <div class="bit b1"><b>1</b>Execució (x)<br><span>Permet executar o entrar a la carpeta</span></div>
+    </div>
+    <div class="calc">
+      <h3>🛠️ Calculadora de permisos octals (chmod)</h3>
+      <div class="who" id="who"></div>
+      <div class="out"><div><small>Ordre resultant:</small><code id="cmd">chmod 000 fitxer</code></div><button class="btn" id="cp">📋 Copiar</button></div>
+    </div>
+  </div>
+</section>
+
+<section data-s="dis">
+  <div class="sh"><span class="ico">💽</span><div><h2>5. Disc, memòria i rendiment</h2><p>Comprovar l'espai, l'ús de memòria i la càrrega del sistema.</p></div><span class="ses">S6–S7 · Pt7.4, Pt8.1</span></div>
+  <div class="tw"><table>
+    <tr><th>Què vols fer?</th><th>🪟 Windows</th><th>🐧 Linux</th><th>💡 Ajuda ràpida</th></tr>
+    <tr><td>Espai lliure dels discos</td><td><code class="w">Get-Volume</code></td><td><code class="l">df -h</code></td><td><span class="g">-h</span> mostra GB i MB. <span class="g">Get-Volume</span> és de PowerShell.</td></tr>
+    <tr><td>Discos i particions</td><td><code class="w">diskmgmt.msc</code></td><td><code class="l">lsblk</code></td><td>Windows obre l'Administració de discos.</td></tr>
+    <tr><td>Què ocupa més espai?</td><td><span class="g">Explorador › Propietats</span></td><td><code class="l">du -sh *</code></td><td>Mida de cada carpeta del directori actual.</td></tr>
+    <tr><td>Limitar l'espai per usuari</td><td><span class="g">Propietats del disc › Quota</span></td><td><code class="l">quota</code> <span class="amp">AMPLIACIÓ</span></td><td>Les quotes eviten que un usuari ompli el disc.</td></tr>
+    <tr><td>Memòria lliure</td><td><code class="w">systeminfo</code></td><td><code class="l">free -h</code></td><td>Mira la memòria física disponible.</td></tr>
+    <tr><td>Càrrega en directe (CPU i RAM)</td><td><span class="g">Ctrl+Maj+Esc</span> · <code class="w">perfmon /res</code></td><td><code class="l">top</code> · <code class="l">htop</code></td><td>Ordena per %MEM o %CPU per trobar qui consumeix més.</td></tr>
+  </table></div>
+</section>
+
+<section data-s="pro">
+  <div class="sh"><span class="ico">⚙️</span><div><h2>6. Processos i serveis</h2><p>Trobar i aturar processos, i gestionar els serveis del sistema.</p></div><span class="ses">S9 · Pt9</span></div>
+  <div class="tw"><table>
+    <tr><th>Què vols fer?</th><th>🪟 Windows</th><th>🐧 Linux</th><th>💡 Ajuda ràpida</th></tr>
+    <tr><td>Llistar els processos</td><td><code class="w">tasklist</code></td><td><code class="l">ps aux</code></td><td>Apunta't el PID (número del procés).</td></tr>
+    <tr><td>Buscar un procés</td><td><code class="w">tasklist | findstr nom</code></td><td><code class="l">ps aux | grep nom</code></td><td>Filtra la llista pel nom.</td></tr>
+    <tr class="warn"><td>⚠️ Aturar un procés</td><td><code class="w">taskkill /PID 1234 /F</code></td><td><code class="l">kill 1234</code></td><td>Si no s'atura: <span class="g">kill -9 1234</span>. Assegura't que és el procés correcte!</td></tr>
+    <tr><td>Canviar la prioritat</td><td><span class="g">Gestor de tasques › Detalls</span></td><td><code class="l">sudo renice 10 -p 1234</code></td><td>A Linux, com més alt el número, menys prioritat.</td></tr>
+    <tr><td>Veure els serveis</td><td><code class="w">services.msc</code> · <code class="w">Get-Service</code></td><td><code class="l">systemctl list-units --type=service</code></td><td>Un servei és un programa que funciona en segon pla.</td></tr>
+    <tr><td>Estat d'un servei</td><td><code class="w">sc query nom</code></td><td><code class="l">systemctl status nom</code></td><td>Mira si està en marxa (RUNNING / active).</td></tr>
+    <tr><td>Iniciar o aturar un servei</td><td><code class="w">sc start nom</code> · <code class="w">sc stop nom</code></td><td><code class="l">sudo systemctl start nom</code> · <code class="l">stop</code></td><td>Necessites permisos d'administrador.</td></tr>
+    <tr><td>Que arrenqui amb el sistema</td><td><code class="w">sc config nom start= auto</code></td><td><code class="l">sudo systemctl enable nom</code></td><td>A Windows, hi ha un espai després de <span class="g">start=</span>.</td></tr>
+  </table></div>
+</section>
+
+<section data-s="tra">
+  <div class="sh"><span class="ico">🔎</span><div><h2>7. Traces i configuració del sistema</h2><p>Llegir què ha passat i on es guarda la configuració.</p></div><span class="ses">S7–S8 · Pt8</span></div>
+  <div class="tw"><table>
+    <tr><th>Què vols fer?</th><th>🪟 Windows</th><th>🐧 Linux</th><th>💡 Ajuda ràpida</th></tr>
+    <tr><td>Obrir els registres del sistema</td><td><code class="w">eventvwr.msc</code></td><td><code class="l">journalctl</code></td><td>Windows obre el Visor d'esdeveniments.</td></tr>
+    <tr><td>Últims errors</td><td><code class="w">wevtutil qe System /c:10 /f:text /rd:true</code></td><td><code class="l">journalctl -p err -n 10</code></td><td>Els 10 errors més recents.</td></tr>
+    <tr><td>Intents d'inici de sessió</td><td><span class="g">Visor › Seguretat (4624 / 4625)</span></td><td><code class="l">sudo cat /var/log/auth.log</code></td><td>4625 = inici de sessió fallit. Pista d'intrús!</td></tr>
+    <tr><td>On es guarda la configuració?</td><td><code class="w">regedit</code> · <code class="w">reg query HKLM\SOFTWARE</code></td><td><code class="l">ls /etc</code></td><td>⚠️ Mira, però no modifiquis sense fer còpia.</td></tr>
+    <tr><td>Nom de l'equip i sistema</td><td><code class="w">hostname</code> · <code class="w">winver</code></td><td><code class="l">cat /etc/hostname</code> · <code class="l">cat /etc/os-release</code></td><td>Útil per a l'informe.</td></tr>
+    <tr><td>Maquinari instal·lat</td><td><code class="w">msinfo32</code></td><td><code class="l">sudo lshw -short</code></td><td>Resum de processador, memòria i discos.</td></tr>
+  </table></div>
+</section>
+
+<section class="dark" data-s="fit">
+  <div class="sh"><span class="ico">⚡</span><div><h2>Automatització: crea els teus propis scripts <span class="amp">AMPLIACIÓ</span></h2><p>Si repeteixes ordres sovint, pots agrupar-les en un fitxer que s'executa de cop.</p></div></div>
+  <div class="sc">
+    <div><h4>🪟 Windows (.bat)</h4><p>Crea un fitxer de text anomenat <code>tasca.bat</code>:</p><pre>@echo off
+echo Hola SMX!
+dir</pre></div>
+    <div><h4>🐧 Linux (.sh)</h4><p>Crea un fitxer anomenat <code>script.sh</code> i dona-li permís d'execució:</p><pre>chmod +x script.sh
+./script.sh</pre></div>
+  </div>
+</section>
+</main>
+
+<footer>Desenvolupat per al suport a l'aula del Mòdul MP0222 · Sistemes Operatius Monolloc · UT4 «Operació Rescat»</footer>
+<div class="toast" id="toast">Copiat!</div>
+
+<script>
+// Filtres per secció
+const tabs=document.querySelectorAll('#tabs button'), secs=document.querySelectorAll('main section');
+tabs.forEach(b=>b.addEventListener('click',()=>{
+  tabs.forEach(t=>t.classList.toggle('on',t===b));
+  secs.forEach(s=>s.classList.toggle('hide',b.dataset.f!=='all'&&s.dataset.s!==b.dataset.f));
+}));
+// Copiar en fer clic
+const toast=document.getElementById('toast');
+function copy(t){try{navigator.clipboard.writeText(t)}catch(e){}toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),900)}
+document.querySelectorAll('code.w,code.l').forEach(c=>c.addEventListener('click',()=>copy(c.textContent)));
+// Calculadora chmod
+const who=document.getElementById('who'), cmd=document.getElementById('cmd');
+[['Propietari (u)','u'],['Grup (g)','g'],['Altres (o)','o']].forEach(([n,k])=>{
+  const d=document.createElement('div');d.innerHTML='<strong>'+n+'</strong>'+
+  [['Lectura',4],['Escriptura',2],['Execució',1]].map(([t,v])=>'<label><input type="checkbox" data-k="'+k+'" value="'+v+'"> '+t+' ('+v+')</label>').join('');
+  who.appendChild(d);
+});
+function calc(){const v={u:0,g:0,o:0};who.querySelectorAll('input:checked').forEach(i=>v[i.dataset.k]+=+i.value);cmd.textContent='chmod '+v.u+v.g+v.o+' fitxer'}
+who.addEventListener('change',calc);
+document.getElementById('cp').addEventListener('click',()=>copy(cmd.textContent));
+</script>
+</body>
+</html>
