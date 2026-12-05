@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scripts de la missió · Operació Rescat</title>
+<style>
+:root{--head:#2d2a7a;--head2:#3b37a0;--accent:#f5b51b;--bg:#f3f4f8;--card:#fff;--line:#e3e5ee;--ink:#1d2033;--muted:#5d6278;--code:#0f1424}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:linear-gradient(135deg,var(--head),var(--head2));color:#fff;border-bottom:4px solid var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 0}
+.badge{display:inline-block;background:var(--accent);color:#2a2100;font-weight:700;font-size:12px;padding:3px 10px;border-radius:99px}
+h1{margin:8px 0 2px;font-size:30px} .sub{color:#cfd0ff;font-size:14px;margin:0}
+.back{color:#fff;background:rgba(255,255,255,.14);padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px}
+main{padding:24px 0 8px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:22px;font-size:14px}
+.intro ol{margin:6px 0 0 18px;padding:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:22px;overflow:hidden}
+.sh{display:flex;gap:12px;align-items:center;background:#f6f7fb;border-bottom:1px solid var(--line);padding:16px 20px}
+.sh .ico{font-size:24px} .sh h2{margin:0;font-size:18px} .sh p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.sh .ses{margin-left:auto;font-size:12px;font-weight:700;color:var(--head2);background:#ecebff;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.fn{font-family:Consolas,Menlo,monospace;font-size:13px;background:#eef2ff;color:#2b4fd8;padding:2px 7px;border-radius:6px;margin-left:6px}
+.run{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;font-size:13px;color:var(--muted)}
+.run code{font-family:Consolas,Menlo,monospace;background:#eafaf2;color:#0b7a4b;padding:3px 7px;border-radius:6px}
+.act{margin-left:auto;display:flex;gap:6px}
+.btn{background:#5146e5;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-weight:700;cursor:pointer;font-size:13px}
+.btn.sec{background:#e9e8ff;color:#3b37a0}
+pre{margin:0 20px 20px;background:var(--code);color:#d6e2ff;border-radius:10px;padding:14px;font-family:Consolas,Menlo,monospace;font-size:12.5px;overflow-x:auto;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 16px 30px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (max-width:700px){h1{font-size:24px}.sh .ses{display:none}.act{margin-left:0}}
+@media print{body{background:#fff}header{background:#fff;color:#000;border-bottom:3px solid #000}.sub{color:#000}.back,.act,.toast{display:none}pre{background:#fff;color:#000;border:1px solid #000;white-space:pre-wrap}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div><span class="badge">CFGM SMX · MP0222 SOM · UT4</span><h1>📜 Scripts de la missió</h1><p class="sub">Escape room «Operació Rescat»: incident al NOC (Linux i Windows)</p></div>
+  <a class="back" href="./">🚀 Tornar al Kit CLI</a>
+</div></header>
+<main class="wrap">
+<div class="intro"><strong>Ordre d'ús a la sessió 10</strong>
+<ol>
+<li>El docent executa <code>mision_start.sh</code> a Linux i <code>mision_windows.ps1 -Modo Inicio</code> a Windows (PowerShell com a administrador).</li>
+<li>Els equips resolen els hitos H1 a H5 i comproven el progrés amb <code>check_mision.sh</code> i <code>mision_windows.ps1 -Modo Comprobar</code>.</li>
+<li>Amb els dos fragments, introdueixen el codi mestre a <code>check_mision.sh</code>.</li>
+<li>En acabar, el docent executa <code>neteja_mision.sh</code> i <code>mision_windows.ps1 -Modo Limpiar</code>.</li>
+</ol></div>
+<section>
+  <div class="sh"><span class="ico">🐧</span><div><h2>Desplega l'incident <code class="fn">mision_start.sh</code></h2><p>Crea l&#x27;usuari infiltrat, bloqueja el fitxer amb el fragment 1 del codi, llança el procés maliciós i atura el servei cron.</p></div><span class="ses">H1–H4</span></div>
+  <div class="run"><span>Execució:</span> <code>sudo ./mision_start.sh</code>
+    <span class="act"><button class="btn" data-i="0" data-a="copy">📋 Copiar</button><button class="btn sec" data-i="0" data-a="dl" data-f="mision_start.sh">⬇️ Descarregar</button></span></div>
+  <pre id="c0">#!/bin/bash
+# Despliega el incidente de la misión &quot;Operación Rescate&quot; en Linux (hitos H1 a H4)
+
+echo &quot;==========================================&quot;
+echo &quot; INICIALIZANDO SISTEMA DEL NOC &quot;
+echo &quot;==========================================&quot;
+sleep 1
+echo &quot;[!!!] ALERTA DE SEGURIDAD DETECTADA [!!!]&quot;
+sleep 1
+echo &quot;[1] Posible intrusión: usuario desconocido&quot;
+echo &quot;[2] Recursos del sistema bloqueados&quot;
+echo &quot;[3] Proceso sospechoso consumiendo memoria&quot;
+echo &quot;[4] Servicio crítico interrumpido&quot;
+sleep 1
+echo &quot;------------------------------------------&quot;
+echo &quot; MISIÓN: RECUPERAR EL CONTROL DEL SISTEMA &quot;
+echo &quot;------------------------------------------&quot;
+
+# --- H1: Usuario infiltrado (4.a, 4.i) ---
+sudo useradd infiltrado_dark -m -s /bin/bash
+echo &quot;infiltrado_dark:admin_secreto&quot; | sudo chpasswd
+echo &quot;[PISTA] Revisa los usuarios del sistema&quot;
+
+# --- H2: Archivo bloqueado con el fragmento 1 del código (4.b, 4.h) ---
+sudo mkdir -p /opt/servidor_critico
+echo &quot;FRAGMENTO 1 DE 2: RESCATE&quot; | sudo tee /opt/servidor_critico/pista.txt &gt; /dev/null
+sudo chmod 000 /opt/servidor_critico/pista.txt
+echo &quot;[PISTA] Algunos archivos no tienen permisos de acceso&quot;
+
+# --- H3: Proceso malicioso que consume memoria (4.c, 4.e) ---
+chmod +x ./malware_simulado.sh
+nohup ./malware_simulado.sh &gt; /dev/null 2&gt;&amp;1 &amp;
+echo &quot;[ALERTA] Proceso sospechoso ejecutándose en segundo plano&quot;
+
+# --- H4: Servicio caído (4.d) ---
+sudo systemctl stop cron
+echo &quot;[ERROR] Servicio &#x27;cron&#x27; desactivado&quot;
+
+echo &quot;------------------------------------------&quot;
+echo &quot; SISTEMA SABOTEADO&quot;
+echo &quot; OBJETIVO: RESTAURAR EL FUNCIONAMIENTO&quot;
+echo &quot; El fragmento 2 del código está en el equipo Windows&quot;
+echo &quot;------------------------------------------&quot;
+</pre>
+</section>
+<section>
+  <div class="sh"><span class="ico">🐧</span><div><h2>Procés maliciós simulat <code class="fn">malware_simulado.sh</code></h2><p>L&#x27;executa mision_start.sh. Ocupa 200 MB de memòria a /dev/shm i es queda en segon pla.</p></div><span class="ses">H3</span></div>
+  <div class="run"><span>Execució:</span> <code>(no s&#x27;executa directament)</code>
+    <span class="act"><button class="btn" data-i="1" data-a="copy">📋 Copiar</button><button class="btn sec" data-i="1" data-a="dl" data-f="malware_simulado.sh">⬇️ Descarregar</button></span></div>
+  <pre id="c1">#!/bin/bash
+# Simula un proceso malicioso que ocupa 200 MB de memoria compartida (/dev/shm)
+
+head -c 200M /dev/zero &gt; /dev/shm/.noc_cache
+echo &quot;[MALWARE] Proceso malicioso iniciado...&quot;
+
+while true
+do
+    echo &quot;[WARNING] Uso anómalo de recursos...&quot;
+    sleep 5
+done
+</pre>
+</section>
+<section>
+  <div class="sh"><span class="ico">🐧</span><div><h2>Comprova la missió <code class="fn">check_mision.sh</code></h2><p>Revisa els quatre hitos de Linux, dona pistes si en falta algun i valida el codi mestre final.</p></div><span class="ses">H1–H4 + codi</span></div>
+  <div class="run"><span>Execució:</span> <code>./check_mision.sh</code>
+    <span class="act"><button class="btn" data-i="2" data-a="copy">📋 Copiar</button><button class="btn sec" data-i="2" data-a="dl" data-f="check_mision.sh">⬇️ Descarregar</button></span></div>
+  <pre id="c2">#!/bin/bash
+# Comprueba si se han resuelto los hitos H1 a H4 y valida el código maestro
+
+echo &quot;======================================&quot;
+echo &quot;     COMPROBACIÓN DEL SISTEMA&quot;
+echo &quot;======================================&quot;
+errores=0
+
+# H1. Usuario infiltrado
+if id &quot;infiltrado_dark&quot; &amp;&gt;/dev/null; then
+    echo &quot;[❌] El usuario infiltrado sigue existiendo&quot;
+    echo &quot;💡 Pista: revisa los usuarios del sistema y elimina el sospechoso&quot;
+    errores=$((errores+1))
+else
+    echo &quot;[✅] Usuario infiltrado eliminado&quot;
+fi
+
+# H2. Permisos del archivo
+if [ -f /opt/servidor_critico/pista.txt ]; then
+    permisos=$(stat -c &quot;%a&quot; /opt/servidor_critico/pista.txt)
+    if [ &quot;$permisos&quot; -eq 0 ]; then
+        echo &quot;[❌] El archivo sigue bloqueado&quot;
+        echo &quot;💡 Pista: comprueba los permisos del archivo e intenta modificarlos&quot;
+        echo &quot;💡 Pista: revisa directorios del sistema fuera de /home&quot;
+        errores=$((errores+1))
+    else
+        echo &quot;[✅] Permisos del archivo corregidos&quot;
+    fi
+else
+    echo &quot;[❌] No se encuentra el archivo pista.txt&quot;
+    echo &quot;💡 Pista: revisa la estructura de carpetas del sistema&quot;
+    errores=$((errores+1))
+fi
+
+# H3. Proceso malicioso y memoria ocupada
+if pgrep -f malware_simulado.sh &gt; /dev/null; then
+    echo &quot;[❌] El proceso malicioso sigue en ejecución&quot;
+    echo &quot;💡 Pista: analiza los procesos activos y localiza el sospechoso (PID)&quot;
+    errores=$((errores+1))
+elif [ -f /dev/shm/.noc_cache ]; then
+    echo &quot;[❌] La memoria ocupada por el proceso no se ha liberado&quot;
+    echo &quot;💡 Pista: compara la salida de free -h y revisa /dev/shm&quot;
+    errores=$((errores+1))
+else
+    echo &quot;[✅] Proceso eliminado y memoria liberada&quot;
+fi
+
+# H4. Servicio cron
+if [ &quot;$(systemctl is-active cron)&quot; != &quot;active&quot; ]; then
+    echo &quot;[❌] El servicio cron sigue inactivo&quot;
+    echo &quot;💡 Pista: revisa el estado de los servicios del sistema&quot;
+    errores=$((errores+1))
+else
+    echo &quot;[✅] Servicio cron activo&quot;
+fi
+
+echo &quot;--------------------------------------&quot;
+
+# Solo se pide el código si todos los hitos están resueltos
+if [ $errores -eq 0 ]; then
+    echo &quot;✅ Sistema Linux restaurado correctamente&quot;
+    echo &quot;&gt;&gt;&gt; Introduce el código maestro (fragmento 1 + fragmento 2) &lt;&lt;&lt;&quot;
+    read codigo
+    if [ &quot;$codigo&quot; == &quot;RESCATE-NOC26&quot; ]; then
+        echo &quot;&quot;
+        echo &quot;🎉 ACCESO VALIDADO&quot;
+        echo &quot;✅ MISIÓN COMPLETADA&quot;
+    else
+        echo &quot;&quot;
+        echo &quot;❌ Código incorrecto&quot;
+        echo &quot;💡 Pista: une el fragmento del archivo bloqueado con el del equipo Windows&quot;
+    fi
+else
+    echo &quot;⚠️ Aún quedan errores por resolver&quot;
+    echo &quot;Errores detectados: $errores&quot;
+fi
+echo &quot;======================================&quot;
+</pre>
+</section>
+<section>
+  <div class="sh"><span class="ico">🐧</span><div><h2>Restaura el sistema <code class="fn">neteja_mision.sh</code></h2><p>Desfà tots els canvis perquè el següent grup pugui tornar a fer la missió.</p></div><span class="ses">Docent</span></div>
+  <div class="run"><span>Execució:</span> <code>sudo ./neteja_mision.sh</code>
+    <span class="act"><button class="btn" data-i="3" data-a="copy">📋 Copiar</button><button class="btn sec" data-i="3" data-a="dl" data-f="neteja_mision.sh">⬇️ Descarregar</button></span></div>
+  <pre id="c3">#!/bin/bash
+# Restaura el sistema Linux después del escape room
+
+echo &quot;Iniciando la limpieza del sistema...&quot;
+
+# 1. Eliminar el usuario infiltrado y su carpeta personal (-r)
+sudo userdel -r infiltrado_dark 2&gt;/dev/null
+
+# 2. Eliminar el directorio de la pista y su contenido
+sudo rm -rf /opt/servidor_critico
+
+# 3. Detener el proceso malicioso y liberar la memoria que ocupaba
+sudo pkill -f malware_simulado.sh 2&gt;/dev/null
+sudo rm -f /dev/shm/.noc_cache
+
+# 4. Volver a iniciar el servicio cron
+sudo systemctl start cron
+
+echo &quot;------------------------------------------------&quot;
+echo &quot;SISTEMA RESTAURADO. YA SE PUEDE VOLVER A PROBAR.&quot;
+echo &quot;------------------------------------------------&quot;
+</pre>
+</section>
+<section>
+  <div class="sh"><span class="ico">🪟</span><div><h2>Hito H5 (PowerShell) <code class="fn">mision_windows.ps1</code></h2><p>Tres modes: Inicio crea la carpeta Backups amb el fragment 2 i deixa una pista al Visor d&#x27;esdeveniments, Comprobar valida el recurs compartit i Limpiar ho restaura tot.</p></div><span class="ses">H5</span></div>
+  <div class="run"><span>Execució:</span> <code>.\mision_windows.ps1 -Modo Inicio</code>
+    <span class="act"><button class="btn" data-i="4" data-a="copy">📋 Copiar</button><button class="btn sec" data-i="4" data-a="dl" data-f="mision_windows.ps1">⬇️ Descarregar</button></span></div>
+  <pre id="c4">#Requires -RunAsAdministrator
+# Hito H5 de la misión &quot;Operación Rescate&quot; en Windows (4.f, 4.h)
+# Uso:  .\mision_windows.ps1 -Modo Inicio | Comprobar | Limpiar
+param([ValidateSet(&quot;Inicio&quot;,&quot;Comprobar&quot;,&quot;Limpiar&quot;)][string]$Modo = &quot;Comprobar&quot;)
+
+$Carpeta = &quot;C:\Backups&quot;
+$Recurso = &quot;Backups&quot;
+$Grupo   = &quot;Operadores&quot;
+$Origen  = &quot;NOC_Monitor&quot;
+
+if ($Modo -eq &quot;Inicio&quot;) {
+    # Carpeta oculta del intruso con el fragmento 2 del código, sin compartir
+    New-Item -Path $Carpeta -ItemType Directory -Force | Out-Null
+    Set-Content -Path &quot;$Carpeta\fragmento.txt&quot; -Value &quot;FRAGMENTO 2 DE 2: NOC26&quot;
+    if (-not (Get-LocalGroup -Name $Grupo -ErrorAction SilentlyContinue)) {
+        New-LocalGroup -Name $Grupo -Description &quot;Equipo de operaciones del NOC&quot; | Out-Null
+    }
+    # Pista en el Visor de eventos (registro Aplicación)
+    if (-not [System.Diagnostics.EventLog]::SourceExists($Origen)) {
+        New-EventLog -LogName Application -Source $Origen
+    }
+    Write-EventLog -LogName Application -Source $Origen -EntryType Warning -EventId 1001 `
+        -Message &quot;Acceso no autorizado. El intruso ha dejado una copia de seguridad en $Carpeta. Compártela en la red con el nombre &#x27;$Recurso&#x27; y permiso de lectura para el grupo &#x27;$Grupo&#x27;.&quot;
+    Write-Host &quot;[ALERTA] Actividad sospechosa registrada. Revisa los registros del sistema.&quot;
+}
+
+if ($Modo -eq &quot;Comprobar&quot;) {
+    Write-Host &quot;======================================&quot;
+    Write-Host &quot;   COMPROBACIÓN DEL HITO H5 (WINDOWS)&quot;
+    Write-Host &quot;======================================&quot;
+    $share = Get-SmbShare -Name $Recurso -ErrorAction SilentlyContinue
+    if (-not $share) {
+        Write-Host &quot;[X] La carpeta todavía no está compartida&quot;
+        Write-Host &quot;Pista: revisa las advertencias del Visor de eventos (Aplicación)&quot;
+    }
+    else {
+        $acceso = Get-SmbShareAccess -Name $Recurso |
+            Where-Object { $_.AccountName -like &quot;*\$Grupo&quot; -and $_.AccessControlType -eq &quot;Allow&quot; }
+        if (-not $acceso) {
+            Write-Host &quot;[X] La carpeta está compartida, pero el grupo $Grupo no tiene acceso&quot;
+            Write-Host &quot;Pista: revisa los permisos del recurso compartido&quot;
+        }
+        else {
+            Write-Host &quot;[OK] Recurso compartido y permisos correctos&quot;
+            Write-Host &quot;Abre \\localhost\$Recurso para leer el fragmento 2 del código&quot;
+        }
+    }
+}
+
+if ($Modo -eq &quot;Limpiar&quot;) {
+    Remove-SmbShare -Name $Recurso -Force -ErrorAction SilentlyContinue
+    Remove-Item -Path $Carpeta -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-LocalGroup -Name $Grupo -ErrorAction SilentlyContinue
+    Write-Host &quot;Sistema Windows restaurado. Ya se puede volver a probar.&quot;
+}
+</pre>
+</section>
+</main>
+<footer>Desenvolupat per al suport a l'aula del Mòdul MP0222 · Sistemes Operatius Monolloc · UT4 «Operació Rescat»</footer>
+<div class="toast" id="toast">Copiat!</div>
+<script>
+const toast=document.getElementById('toast');
+function show(t){toast.textContent=t;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1000)}
+document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>{
+  const txt=document.getElementById('c'+b.dataset.i).textContent;
+  if(b.dataset.a==='copy'){try{navigator.clipboard.writeText(txt)}catch(e){}show('Copiat!')}
+  else{const nl=b.dataset.f.endsWith('.ps1')?txt.replace(/\n/g,'\r\n'):txt;
+    const bom=b.dataset.f.endsWith('.ps1')?'\ufeff':'';
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bom+nl],{type:'text/plain'}));a.download=b.dataset.f;a.click();show('Descarregat!')}
+}));
+</script>
+</body>
+</html>
